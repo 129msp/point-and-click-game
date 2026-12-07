@@ -1,0 +1,213 @@
+// Painting only: the dusk cliff, sea, cottage and lighthouse, drawn fresh
+// every frame from canvas shapes and gradients. No image files, no network.
+// The lighthouse is the focal point on the right; the cottage anchors the
+// left; the path between them is where Mira walks.
+
+export const FIELD = { width: 1280, height: 720, groundY: 560 };
+
+export function drawScene(ctx, state) {
+  const W = FIELD.width;
+  const H = FIELD.height;
+  const t = state.time;
+
+  // Dusk sky: deep violet at the top, amber at the horizon.
+  const sky = ctx.createLinearGradient(0, 0, 0, 520);
+  sky.addColorStop(0, '#241a4d');
+  sky.addColorStop(0.55, '#5b2a5e');
+  sky.addColorStop(0.85, '#c96a3b');
+  sky.addColorStop(1, '#f2a65a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, 520);
+
+  // Low sun, half sunk behind the sea.
+  ctx.fillStyle = '#ffd98a';
+  ctx.beginPath();
+  ctx.arc(240, 470, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 217, 138, 0.35)';
+  ctx.beginPath();
+  ctx.arc(240, 470, 70, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Early stars, fading in with time.
+  ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, 0.25 + t * 0.01)})`;
+  const stars = [[90, 60], [300, 40], [520, 80], [700, 50], [900, 70], [1150, 45], [420, 130], [1020, 120]];
+  for (const [x, y] of stars) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Clouds: soft flat bands.
+  ctx.fillStyle = 'rgba(60, 30, 70, 0.55)';
+  ctx.fillRect(120, 110, 260, 26);
+  ctx.fillRect(700, 90, 320, 24);
+  ctx.fillRect(980, 150, 220, 22);
+
+  // Sea: dark teal with a sunlit path and slow waves, full width so no
+  // hard vertical edge shows where it used to end mid-frame.
+  const sea = ctx.createLinearGradient(0, 460, 0, 560);
+  sea.addColorStop(0, '#2a5a6b');
+  sea.addColorStop(1, '#14384a');
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 460, 1280, 100);
+  ctx.fillStyle = 'rgba(255, 200, 120, 0.5)';
+  for (let i = 0; i < 5; i += 1) {
+    const y = 478 + i * 16;
+    const w = 120 - i * 12 + Math.sin(t * 1.2 + i) * 8;
+    ctx.fillRect(240 - w / 2, y, w, 4);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    const y = 490 + i * 18;
+    for (let x = 0; x <= 1280; x += 40) {
+      const yy = y + Math.sin(x * 0.02 + t * 1.5 + i * 2) * 3;
+      if (x === 0) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+
+  // Cliff and ground: warm dark earth, lighter path.
+  ctx.fillStyle = '#3a2a3a';
+  ctx.beginPath();
+  ctx.moveTo(0, 560);
+  ctx.lineTo(760, 560);
+  ctx.lineTo(820, 720);
+  ctx.lineTo(0, 720);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4a3648';
+  ctx.fillRect(0, 560, 1280, 160);
+  ctx.fillStyle = '#6b4a3a';
+  ctx.beginPath();
+  ctx.moveTo(120, 720);
+  ctx.quadraticCurveTo(640, 580, 1120, 720);
+  ctx.lineTo(1120, 720);
+  ctx.lineTo(120, 720);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7d5a44';
+  ctx.beginPath();
+  ctx.moveTo(220, 720);
+  ctx.quadraticCurveTo(640, 610, 1040, 720);
+  ctx.lineTo(1040, 720);
+  ctx.lineTo(220, 720);
+  ctx.closePath();
+  ctx.fill();
+
+  // Cottage on the left: cream walls, terracotta roof, lit window.
+  ctx.fillStyle = '#e8d5a8';
+  ctx.fillRect(90, 430, 220, 130);
+  ctx.fillStyle = '#b0502e';
+  ctx.beginPath();
+  ctx.moveTo(70, 432);
+  ctx.lineTo(200, 360);
+  ctx.lineTo(330, 432);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5a3a28';
+  ctx.fillRect(185, 480, 46, 80);
+  ctx.fillStyle = '#ffd98a';
+  ctx.fillRect(115, 460, 44, 44);
+  ctx.fillRect(260, 460, 44, 44);
+  ctx.strokeStyle = '#5a3a28';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(115, 460, 44, 44);
+  ctx.strokeRect(260, 460, 44, 44);
+  ctx.beginPath();
+  ctx.moveTo(137, 460);
+  ctx.lineTo(137, 504);
+  ctx.moveTo(115, 482);
+  ctx.lineTo(159, 482);
+  ctx.stroke();
+
+  // Bench with the kettle, and a crate with the oil can.
+  ctx.fillStyle = '#6b4a2e';
+  ctx.fillRect(330, 520, 90, 12);
+  ctx.fillRect(338, 532, 8, 28);
+  ctx.fillRect(404, 532, 8, 28);
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(440, 520, 56, 40);
+  ctx.strokeStyle = '#5a3a28';
+  ctx.strokeRect(440, 520, 56, 40);
+
+  // Lighthouse on the right: the focal point, white and red bands.
+  ctx.fillStyle = '#f2e8d8';
+  ctx.beginPath();
+  ctx.moveTo(1000, 560);
+  ctx.lineTo(1024, 180);
+  ctx.lineTo(1128, 180);
+  ctx.lineTo(1152, 560);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(1012, 300, 128, 46);
+  ctx.fillRect(1018, 430, 116, 46);
+  // Lamp room: dark glass, or blazing gold when lit.
+  ctx.fillStyle = '#2a2a3a';
+  ctx.fillRect(1018, 120, 116, 62);
+  if (state.lampLit) {
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillRect(1024, 126, 104, 50);
+    // The beam, sweeping slowly across the dusk sky.
+    const angle = Math.sin(t * 0.4) * 0.35 - 0.5;
+    ctx.save();
+    ctx.translate(1076, 150);
+    ctx.rotate(angle);
+    const beam = ctx.createLinearGradient(0, 0, -700, 0);
+    beam.addColorStop(0, 'rgba(255, 233, 168, 0.55)');
+    beam.addColorStop(1, 'rgba(255, 233, 168, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(-700, -70);
+    ctx.lineTo(-700, 70);
+    ctx.lineTo(0, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  } else {
+    ctx.fillStyle = 'rgba(255, 233, 168, 0.12)';
+    ctx.fillRect(1024, 126, 104, 50);
+  }
+  ctx.fillStyle = '#2a2a3a';
+  ctx.beginPath();
+  ctx.moveTo(1008, 122);
+  ctx.lineTo(1076, 88);
+  ctx.lineTo(1144, 122);
+  ctx.closePath();
+  ctx.fill();
+  // Lamp-room door at the lighthouse base.
+  ctx.fillStyle = state.doorOpen ? '#1a1218' : '#5a3a28';
+  ctx.fillRect(1042, 500, 68, 60);
+  if (!state.doorOpen) {
+    ctx.fillStyle = '#f2c94c';
+    ctx.beginPath();
+    ctx.arc(1098, 532, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#3a2418';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1042, 500, 68, 60);
+
+  // Grass tufts and stones along the path.
+  ctx.fillStyle = '#5a7a4a';
+  for (const [x, y] of [[500, 640], [620, 660], [760, 640], [900, 660], [180, 660]]) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 6, y - 16);
+    ctx.lineTo(x + 12, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = '#8a8a9a';
+  ctx.beginPath();
+  ctx.arc(560, 680, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(820, 690, 8, 0, Math.PI * 2);
+  ctx.fill();
+}

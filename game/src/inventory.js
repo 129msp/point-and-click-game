@@ -1,0 +1,72 @@
+// Inventory: the strip at the bottom of the screen. Two objects must be
+// visible in the screenshots, so the strip is always drawn, with empty
+// slots shown as outlines when Mira carries nothing yet.
+
+export const ITEMS = {
+  kettle: { name: 'Kettle', color: '#8a9a9a', glyph: 'K' },
+  oil: { name: 'Oil can', color: '#c98a2e', glyph: 'O' },
+  matches: { name: 'Matches', color: '#c0392b', glyph: 'M' },
+  brassKey: { name: 'Brass key', color: '#f2c94c', glyph: 'K' },
+};
+
+const STRIP = { x: 340, y: 648, slot: 64, gap: 12 };
+
+export function inventorySlots(state) {
+  const slots = [];
+  for (let i = 0; i < 4; i += 1) {
+    slots.push({
+      id: state.inventory[i] || null,
+      x: STRIP.x + i * (STRIP.slot + STRIP.gap),
+      y: STRIP.y,
+      size: STRIP.slot,
+    });
+  }
+  return slots;
+}
+
+export function slotAt(state, x, y) {
+  for (const slot of inventorySlots(state)) {
+    if (x >= slot.x && x <= slot.x + slot.size && y >= slot.y && y <= slot.y + slot.size) return slot;
+  }
+  return null;
+}
+
+export function drawInventory(ctx, state) {
+  ctx.fillStyle = 'rgba(20, 16, 32, 0.85)';
+  ctx.fillRect(320, 636, 640, 84);
+  ctx.strokeStyle = 'rgba(255, 233, 168, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(320, 636, 640, 84);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = '14px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Pack — click an item, then click where to use it', 336, 662);
+  for (const slot of inventorySlots(state)) {
+    const selected = slot.id && state.selectedItem === slot.id;
+    ctx.fillStyle = selected ? 'rgba(242, 201, 76, 0.35)' : 'rgba(255,255,255,0.08)';
+    ctx.fillRect(slot.x, slot.y + 4, slot.size, slot.size - 8);
+    ctx.strokeStyle = selected ? '#f2c94c' : 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = selected ? 3 : 1;
+    ctx.strokeRect(slot.x, slot.y + 4, slot.size, slot.size - 8);
+    if (slot.id) {
+      const item = ITEMS[slot.id];
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      ctx.arc(slot.x + slot.size / 2, slot.y + 28, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1a1230';
+      ctx.font = 'bold 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.glyph, slot.x + slot.size / 2, slot.y + 34);
+      ctx.fillStyle = '#f2e8d8';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText(item.name, slot.x + slot.size / 2, slot.y + 52);
+    }
+  }
+  // Hint on the right of the strip.
+  ctx.fillStyle = '#b8b0c8';
+  ctx.font = '13px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(state.lampLit ? 'The lamp is lit!' : 'Light the lamp before night falls', 944, 700);
+  ctx.textAlign = 'left';
+}
