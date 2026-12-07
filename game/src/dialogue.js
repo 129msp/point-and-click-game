@@ -7,21 +7,22 @@ import { dialogueVisible } from './state.js';
 export function drawDialogue(ctx, state) {
   if (!dialogueVisible(state)) return;
   const { speaker, line } = state.dialogue;
-  // Panel 18-106: tall enough to contain a two-row wrapped line.
+  // Panel 42-130: under the top bar (0-34), tall enough to contain a
+  // two-row wrapped line.
   ctx.fillStyle = 'rgba(20, 16, 32, 0.88)';
-  ctx.fillRect(80, 18, 1120, 88);
+  ctx.fillRect(80, 42, 1120, 88);
   ctx.strokeStyle = 'rgba(255, 233, 168, 0.5)';
   ctx.lineWidth = 2;
-  ctx.strokeRect(80, 18, 1120, 88);
+  ctx.strokeRect(80, 42, 1120, 88);
   ctx.fillStyle = '#f2c94c';
   ctx.font = 'bold 16px system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(speaker, 104, 46);
+  ctx.fillText(speaker, 104, 70);
   ctx.fillStyle = '#f2e8d8';
   ctx.font = '18px system-ui, sans-serif';
   const words = line.split(' ');
   let row = '';
-  let y = 74;
+  let y = 98;
   for (const word of words) {
     const test = row ? `${row} ${word}` : word;
     if (ctx.measureText(test).width > 1060 && row) {
@@ -55,9 +56,9 @@ export function drawTitle(ctx, state) {
 
 // Dialogue choices: when Keeper Bara has questions left to answer, a
 // box of numbered choices opens under the dialogue panel (which ends at
-// y 106). Click one, or press its number key. The box closes when a
+// y 130). Click one, or press its number key. The box closes when a
 // question is answered and none are left, or when Mira walks away.
-export const CHOICE_BOX = { x: 80, y: 114, width: 1120, header: 26, row: 30 };
+export const CHOICE_BOX = { x: 80, y: 138, width: 1120, header: 26, row: 30 };
 
 export function choiceAt(state, x, y) {
   if (!state.choices) return null;

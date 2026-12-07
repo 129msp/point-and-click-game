@@ -33,6 +33,102 @@ export function slotAt(state, x, y) {
   return null;
 }
 
+export function drawItemIcon(ctx, id, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (id === 'kettle') {
+    ctx.fillStyle = '#8a9a9a';
+    ctx.beginPath();
+    ctx.arc(0, 2, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-10, -2);
+    ctx.lineTo(-18, -10);
+    ctx.lineTo(-14, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#5a6a6a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(10, 0, 7, -1.2, 1.2);
+    ctx.stroke();
+    ctx.fillStyle = '#5a6a6a';
+    ctx.fillRect(-4, -13, 8, 3);
+  } else if (id === 'oil') {
+    ctx.fillStyle = '#c98a2e';
+    ctx.fillRect(-10, -6, 16, 16);
+    ctx.beginPath();
+    ctx.moveTo(6, -4);
+    ctx.lineTo(16, -12);
+    ctx.lineTo(16, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#8a5a1e';
+    ctx.fillRect(-4, -11, 8, 5);
+  } else if (id === 'matches') {
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(-11, -2, 22, 12);
+    ctx.strokeStyle = '#e8d5a8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.lineTo(-8, -12);
+    ctx.moveTo(2, -2);
+    ctx.lineTo(4, -12);
+    ctx.stroke();
+    ctx.fillStyle = '#f2c94c';
+    ctx.beginPath();
+    ctx.arc(-8, -13, 2, 0, Math.PI * 2);
+    ctx.arc(4, -13, 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'brassKey') {
+    ctx.strokeStyle = '#f2c94c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(-7, 0, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-1, 0);
+    ctx.lineTo(14, 0);
+    ctx.moveTo(9, 0);
+    ctx.lineTo(9, 6);
+    ctx.moveTo(13, 0);
+    ctx.lineTo(13, 6);
+    ctx.stroke();
+  } else if (id === 'logbook') {
+    ctx.fillStyle = '#7a9a6a';
+    ctx.fillRect(-10, -12, 20, 24);
+    ctx.fillStyle = '#e8e8d8';
+    ctx.fillRect(-6, -12, 2, 24);
+    ctx.strokeStyle = '#2a1e12';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(7, -6);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, 0);
+    ctx.moveTo(0, 6);
+    ctx.lineTo(7, 6);
+    ctx.stroke();
+  } else if (id === 'lensCloth') {
+    ctx.fillStyle = '#e8e8f2';
+    ctx.beginPath();
+    ctx.moveTo(-11, -8);
+    ctx.lineTo(11, -8);
+    ctx.lineTo(8, 10);
+    ctx.lineTo(-8, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#9a9ab2';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-11, -8);
+    ctx.lineTo(8, 10);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawInventory(ctx, state) {
   ctx.fillStyle = 'rgba(20, 16, 32, 0.85)';
   ctx.fillRect(320, 636, 640, 84);
@@ -51,17 +147,11 @@ export function drawInventory(ctx, state) {
     ctx.lineWidth = selected ? 3 : 1;
     ctx.strokeRect(slot.x, slot.y + 4, slot.size, slot.size - 8);
     if (slot.id) {
+      drawItemIcon(ctx, slot.id, slot.x + slot.size / 2, slot.y + 28);
       const item = ITEMS[slot.id];
-      ctx.fillStyle = item.color;
-      ctx.beginPath();
-      ctx.arc(slot.x + slot.size / 2, slot.y + 28, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#1a1230';
-      ctx.font = 'bold 16px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(item.glyph, slot.x + slot.size / 2, slot.y + 34);
       ctx.fillStyle = '#f2e8d8';
       ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
       ctx.fillText(item.name, slot.x + slot.size / 2, slot.y + 52);
     }
   }

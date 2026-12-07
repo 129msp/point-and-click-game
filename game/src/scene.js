@@ -30,20 +30,20 @@ export function drawScene(ctx, state) {
   ctx.fill();
 
   // Full moon with a soft halo, upper left: the second bright anchor
-  // balancing the lighthouse on the right. It sits below the dialogue
-  // box (y 18-94), so the whole moon stays visible in screenshots.
+  // balancing the lighthouse on the right. It sits below the top bar
+  // and the dialogue panel, so the whole moon stays visible.
   ctx.fillStyle = 'rgba(240, 235, 220, 0.16)';
   ctx.beginPath();
-  ctx.arc(120, 152, 52, 0, Math.PI * 2);
+  ctx.arc(120, 170, 52, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#f0e8d8';
   ctx.beginPath();
-  ctx.arc(120, 152, 30, 0, Math.PI * 2);
+  ctx.arc(120, 170, 30, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = 'rgba(200, 195, 180, 0.5)';
   ctx.beginPath();
-  ctx.arc(110, 145, 6, 0, Math.PI * 2);
-  ctx.arc(130, 159, 4, 0, Math.PI * 2);
+  ctx.arc(110, 163, 6, 0, Math.PI * 2);
+  ctx.arc(130, 177, 4, 0, Math.PI * 2);
   ctx.fill();
 
   // Gulls drifting across the dusk sky.
@@ -59,9 +59,10 @@ export function drawScene(ctx, state) {
     ctx.stroke();
   }
 
-  // Early stars, fading in with time.
+  // Early stars, fading in with time. They sit below the top bar and
+  // dialogue panel, so none of them hides behind the interface.
   ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, 0.25 + t * 0.01)})`;
-  const stars = [[90, 60], [300, 40], [520, 80], [700, 50], [900, 70], [1150, 45], [420, 130], [1020, 120]];
+  const stars = [[90, 200], [300, 160], [520, 220], [700, 150], [900, 180], [1150, 160], [420, 250], [1020, 240]];
   for (const [x, y] of stars) {
     ctx.beginPath();
     ctx.arc(x, y, 2, 0, Math.PI * 2);
@@ -72,8 +73,19 @@ export function drawScene(ctx, state) {
   // low (y 210) so it never crosses the moon at upper left.
   ctx.fillStyle = 'rgba(60, 30, 70, 0.55)';
   ctx.fillRect(120 + Math.sin(t * 0.08) * 24, 210, 260, 26);
-  ctx.fillRect(700 + Math.sin(t * 0.06 + 2) * 24, 90, 320, 24);
-  ctx.fillRect(980 + Math.sin(t * 0.07 + 4) * 20, 150, 220, 22);
+  ctx.fillRect(700 + Math.sin(t * 0.06 + 2) * 24, 145, 320, 24);
+  ctx.fillRect(400 + Math.sin(t * 0.07 + 4) * 20, 170, 220, 22);
+
+  // Distant headland on the right horizon, behind the sea.
+  ctx.fillStyle = '#1e3a4a';
+  ctx.beginPath();
+  ctx.moveTo(760, 460);
+  ctx.quadraticCurveTo(900, 410, 1040, 452);
+  ctx.quadraticCurveTo(1150, 420, 1280, 448);
+  ctx.lineTo(1280, 460);
+  ctx.lineTo(760, 460);
+  ctx.closePath();
+  ctx.fill();
 
   // Sea: dark teal with a sunlit path and slow waves, full width so no
   // hard vertical edge shows where it used to end mid-frame.
@@ -106,6 +118,22 @@ export function drawScene(ctx, state) {
       else ctx.lineTo(x, yy);
     }
     ctx.stroke();
+  }
+
+  // Buoys bobbing on the sea, each with a tiny light.
+  for (const [bx, by, bob] of [[700, 500, 0], [850, 522, 1.3]]) {
+    const yy = by + Math.sin(t * 1.8 + bob) * 3;
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(bx, yy - 10);
+    ctx.lineTo(bx + 8, yy + 4);
+    ctx.lineTo(bx - 8, yy + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffe9a8';
+    ctx.beginPath();
+    ctx.arc(bx, yy - 12, 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Cliff and ground: warm dark earth, lighter path.
@@ -295,4 +323,40 @@ export function drawScene(ctx, state) {
   ctx.beginPath();
   ctx.arc(820, 690, 8, 0, Math.PI * 2);
   ctx.fill();
+
+  // A rowboat pulled up on the shore, bottom left.
+  ctx.fillStyle = '#6b4a2e';
+  ctx.beginPath();
+  ctx.moveTo(40, 668);
+  ctx.lineTo(150, 668);
+  ctx.lineTo(132, 692);
+  ctx.lineTo(58, 692);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(78, 668, 8, 24);
+  ctx.fillRect(108, 668, 8, 24);
+
+  // Supply crate by the lighthouse, holding the spare matches.
+  ctx.fillStyle = '#8a6a3a';
+  ctx.fillRect(895, 520, 50, 40);
+  ctx.strokeStyle = '#5a3a28';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(895, 520, 50, 40);
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(912, 506, 16, 14);
+
+  // Foreground reeds along the bottom edge, for depth.
+  ctx.strokeStyle = '#3a5a34';
+  ctx.lineWidth = 3;
+  for (const [x, h] of [[60, 34], [240, 28], [480, 36], [1020, 30], [1200, 36]]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 720);
+    ctx.quadraticCurveTo(x + 6, 720 - h * 0.6, x + 2, 720 - h);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 12, 720);
+    ctx.quadraticCurveTo(x + 16, 720 - h * 0.5, x + 20, 720 - h * 0.8);
+    ctx.stroke();
+  }
 }

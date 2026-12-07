@@ -11,7 +11,7 @@ export const HOTSPOTS = [
   { id: 'keeper', label: 'Talk to Keeper Bara', x: 250, y: 560, r: 70, labelAbove: true, labelLift: 56 },
   { id: 'kettle', label: 'Take the kettle', x: 375, y: 515, r: 45 },
   { id: 'oil', label: 'Take the oil can', x: 468, y: 540, r: 45 },
-  { id: 'matches', label: 'Take the matches', x: 137, y: 440, r: 40 },
+  { id: 'matches', label: 'Take the matches', x: 910, y: 545, r: 40 },
   { id: 'door', label: 'Lamp-room door', x: 1076, y: 530, r: 55 },
   { id: 'lamp', label: 'The lighthouse lamp', x: 1076, y: 150, r: 70 },
   { id: 'logbook', label: 'Take the tide logbook', x: 282, y: 482, r: 40, labelAbove: true },

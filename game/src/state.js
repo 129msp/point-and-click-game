@@ -39,12 +39,14 @@ export function createState() {
     askedLamp: false,
     askedMomo: false,
     askedStorm: false,
+    // Journal: Mira's own notebook, opened from the top bar or with J.
+    journalOpen: false,
     selectedItem: null,
     inventory: [],
     dialogue: {
       speaker: 'Mira',
       line: 'The lamp is dark. The ships come at dusk — I must light it before night falls.',
-      until: 0,
+      until: 12,
     },
     hover: null,
     time: 0,

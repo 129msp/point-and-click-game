@@ -13,6 +13,8 @@ import { drawWeather } from './weather.js';
 import { HOTSPOTS, hotspotAt, hotspotLabel, activateHotspot, drawHotspotGlows, answerChoice } from './hotspots.js';
 import { drawInventory, slotAt } from './inventory.js';
 import { drawDialogue, drawTitle, drawChoices, choiceAt } from './dialogue.js';
+import { drawTopBar, topBarButtonAt, hintFor, drawCursorAction } from './ui.js';
+import { drawJournal } from './journal.js';
 import { playClick, playPickup, playStep, playWin, playUnlock } from './audio.js';
 import { stageShot } from './shots.js';
 
@@ -63,14 +65,17 @@ function draw() {
   drawInventory(ctx, state);
   drawDialogue(ctx, state);
   drawChoices(ctx, state);
+  drawTopBar(ctx, state);
+  drawCursorAction(ctx, state);
+  if (state.journalOpen) drawJournal(ctx, state);
   if (!started) drawTitle(ctx, state);
   if (state.won) {
     ctx.fillStyle = 'rgba(20, 16, 32, 0.55)';
-    ctx.fillRect(340, 110, 600, 54);
+    ctx.fillRect(340, 150, 600, 54);
     ctx.fillStyle = '#ffe9a8';
     ctx.font = 'bold 26px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('The beam is bright — the ships are safe!', 640, 146);
+    ctx.fillText('The beam is bright — the ships are safe!', 640, 186);
   }
 }
 
@@ -93,6 +98,24 @@ function clickAt(x, y) {
     started = true;
     playClick();
     announce('Playing. Click a glowing spot to walk there.');
+    return;
+  }
+  // The journal is a modal page: any click closes it.
+  if (state.journalOpen) {
+    state.journalOpen = false;
+    playClick();
+    return;
+  }
+  // Top bar: Journal opens the notebook, Hint asks Mira what to do next.
+  const topBtn = topBarButtonAt(x, y);
+  if (topBtn === 'journal') {
+    state.journalOpen = true;
+    playClick();
+    return;
+  }
+  if (topBtn === 'hint') {
+    say(state, 'Mira', hintFor(state), 6);
+    playClick();
     return;
   }
   // A choice box is open: a click on a choice answers it; a click
@@ -168,12 +191,21 @@ function runGame() {
     state.choiceHover = choice ? choice.id : null;
     const hotspot = hotspotAt(state, p.x, p.y);
     state.hover = hotspot ? hotspot.id : null;
-    canvas.style.cursor = choice || hotspot ? 'pointer' : slotAt(state, p.x, p.y) ? 'pointer' : 'default';
+    canvas.style.cursor = topBarButtonAt(p.x, p.y) || choice || hotspot ? 'pointer' : slotAt(state, p.x, p.y) ? 'pointer' : 'default';
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       state.selectedItem = null;
       state.choices = null;
+      state.journalOpen = false;
+    }
+    if ((e.key === 'j' || e.key === 'J') && started) {
+      state.journalOpen = !state.journalOpen;
+      playClick();
+    }
+    if ((e.key === 'h' || e.key === 'H') && started && !state.journalOpen) {
+      say(state, 'Mira', hintFor(state), 6);
+      playClick();
     }
     if (e.key >= '1' && e.key <= '3' && state.choices) {
       const choice = state.choices[Number(e.key) - 1];
