@@ -8,10 +8,11 @@
 
 import { createState, say } from './state.js';
 import { FIELD, drawScene } from './scene.js';
-import { drawMira, drawKeeper, updateMira, walkTo } from './character.js';
-import { HOTSPOTS, hotspotAt, hotspotLabel, activateHotspot, drawHotspotGlows } from './hotspots.js';
+import { drawMira, drawKeeper, drawCat, updateMira, walkTo } from './character.js';
+import { drawWeather } from './weather.js';
+import { HOTSPOTS, hotspotAt, hotspotLabel, activateHotspot, drawHotspotGlows, answerChoice } from './hotspots.js';
 import { drawInventory, slotAt } from './inventory.js';
-import { drawDialogue, drawTitle } from './dialogue.js';
+import { drawDialogue, drawTitle, drawChoices, choiceAt } from './dialogue.js';
 import { playClick, playPickup, playStep, playWin, playUnlock } from './audio.js';
 import { stageShot } from './shots.js';
 
@@ -54,11 +55,14 @@ function draw() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
   drawScene(ctx, state);
+  drawWeather(ctx, state);
   drawHotspotGlows(ctx, state);
   drawKeeper(ctx, state);
+  drawCat(ctx, state);
   drawMira(ctx, state);
   drawInventory(ctx, state);
   drawDialogue(ctx, state);
+  drawChoices(ctx, state);
   if (!started) drawTitle(ctx, state);
   if (state.won) {
     ctx.fillStyle = 'rgba(20, 16, 32, 0.55)';
@@ -66,17 +70,17 @@ function draw() {
     ctx.fillStyle = '#ffe9a8';
     ctx.font = 'bold 26px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('The light is lit — the ships are safe!', 640, 146);
+    ctx.fillText('The beam is bright — the ships are safe!', 640, 146);
   }
 }
 
 function onArrive(hotspot) {
   if (!hotspot) return;
   const before = state.inventory.length;
-  const wasLit = state.lampLit;
+  const wasWon = state.won;
   const wasOpen = state.doorOpen;
   activateHotspot(state, hotspot);
-  if (state.lampLit && !wasLit) playWin();
+  if (state.won && !wasWon) playWin();
   else if (state.doorOpen && !wasOpen) playUnlock();
   else if (state.inventory.length > before) playPickup();
   else playClick();
@@ -90,6 +94,18 @@ function clickAt(x, y) {
     playClick();
     announce('Playing. Click a glowing spot to walk there.');
     return;
+  }
+  // A choice box is open: a click on a choice answers it; a click
+  // anywhere else ends the conversation and the click goes through.
+  if (state.choices) {
+    const choice = choiceAt(state, x, y);
+    if (choice) {
+      answerChoice(state, choice.id);
+      playClick();
+      announce(`Keeper Bara. ${state.dialogue.line}`);
+      return;
+    }
+    state.choices = null;
   }
   const slot = slotAt(state, x, y);
   if (slot && slot.id) {
@@ -148,12 +164,25 @@ function runGame() {
   });
   canvas.addEventListener('mousemove', (e) => {
     const p = toLogical(e.clientX, e.clientY);
+    const choice = state.choices ? choiceAt(state, p.x, p.y) : null;
+    state.choiceHover = choice ? choice.id : null;
     const hotspot = hotspotAt(state, p.x, p.y);
     state.hover = hotspot ? hotspot.id : null;
-    canvas.style.cursor = hotspot ? 'pointer' : slotAt(state, p.x, p.y) ? 'pointer' : 'default';
+    canvas.style.cursor = choice || hotspot ? 'pointer' : slotAt(state, p.x, p.y) ? 'pointer' : 'default';
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') state.selectedItem = null;
+    if (e.key === 'Escape') {
+      state.selectedItem = null;
+      state.choices = null;
+    }
+    if (e.key >= '1' && e.key <= '3' && state.choices) {
+      const choice = state.choices[Number(e.key) - 1];
+      if (choice) {
+        answerChoice(state, choice.id);
+        playClick();
+        announce(`Keeper Bara. ${state.dialogue.line}`);
+      }
+    }
     if (e.key === 'Enter' && !started) {
       started = true;
       playClick();

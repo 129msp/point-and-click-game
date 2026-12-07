@@ -29,6 +29,36 @@ export function drawScene(ctx, state) {
   ctx.arc(240, 470, 70, 0, Math.PI * 2);
   ctx.fill();
 
+  // Full moon with a soft halo, upper left: the second bright anchor
+  // balancing the lighthouse on the right. It sits below the dialogue
+  // box (y 18-94), so the whole moon stays visible in screenshots.
+  ctx.fillStyle = 'rgba(240, 235, 220, 0.16)';
+  ctx.beginPath();
+  ctx.arc(120, 152, 52, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f0e8d8';
+  ctx.beginPath();
+  ctx.arc(120, 152, 30, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(200, 195, 180, 0.5)';
+  ctx.beginPath();
+  ctx.arc(110, 145, 6, 0, Math.PI * 2);
+  ctx.arc(130, 159, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gulls drifting across the dusk sky.
+  ctx.strokeStyle = 'rgba(240, 235, 220, 0.7)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i += 1) {
+    const gx = ((560 + i * 190 + t * 12) % 1300) - 20;
+    const gy = 150 + i * 42 + Math.sin(t + i * 2) * 6;
+    ctx.beginPath();
+    ctx.moveTo(gx - 10, gy);
+    ctx.quadraticCurveTo(gx - 4, gy - 6, gx, gy);
+    ctx.quadraticCurveTo(gx + 4, gy - 6, gx + 10, gy);
+    ctx.stroke();
+  }
+
   // Early stars, fading in with time.
   ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, 0.25 + t * 0.01)})`;
   const stars = [[90, 60], [300, 40], [520, 80], [700, 50], [900, 70], [1150, 45], [420, 130], [1020, 120]];
@@ -38,11 +68,12 @@ export function drawScene(ctx, state) {
     ctx.fill();
   }
 
-  // Clouds: soft flat bands.
+  // Clouds: soft flat bands, drifting slowly. The first band rides
+  // low (y 210) so it never crosses the moon at upper left.
   ctx.fillStyle = 'rgba(60, 30, 70, 0.55)';
-  ctx.fillRect(120, 110, 260, 26);
-  ctx.fillRect(700, 90, 320, 24);
-  ctx.fillRect(980, 150, 220, 22);
+  ctx.fillRect(120 + Math.sin(t * 0.08) * 24, 210, 260, 26);
+  ctx.fillRect(700 + Math.sin(t * 0.06 + 2) * 24, 90, 320, 24);
+  ctx.fillRect(980 + Math.sin(t * 0.07 + 4) * 20, 150, 220, 22);
 
   // Sea: dark teal with a sunlit path and slow waves, full width so no
   // hard vertical edge shows where it used to end mid-frame.
@@ -56,6 +87,13 @@ export function drawScene(ctx, state) {
     const y = 478 + i * 16;
     const w = 120 - i * 12 + Math.sin(t * 1.2 + i) * 8;
     ctx.fillRect(240 - w / 2, y, w, 4);
+  }
+  // A fainter, cool moon path on the water, left of the warm sun path.
+  ctx.fillStyle = 'rgba(220, 225, 245, 0.28)';
+  for (let i = 0; i < 4; i += 1) {
+    const y = 486 + i * 18;
+    const w = 56 - i * 8 + Math.sin(t * 1.4 + i) * 6;
+    ctx.fillRect(120 - w / 2, y, w, 3);
   }
   ctx.strokeStyle = 'rgba(255,255,255,0.18)';
   ctx.lineWidth = 2;
@@ -134,6 +172,41 @@ export function drawScene(ctx, state) {
   ctx.strokeStyle = '#5a3a28';
   ctx.strokeRect(440, 520, 56, 40);
 
+  // Chimney with slow smoke curls, rising off the cottage roof.
+  ctx.fillStyle = '#8a6a5a';
+  ctx.fillRect(288, 372, 26, 46);
+  ctx.fillStyle = 'rgba(230, 225, 215, 0.35)';
+  for (let i = 0; i < 3; i += 1) {
+    const sy = 362 - ((t * 12 + i * 34) % 90);
+    const sx = 301 + Math.sin(t + i * 2.4) * 8 + i * 4;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 7 + i * 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // A lantern post by the path: the third warm point between the
+  // cottage windows and the lighthouse lamp.
+  ctx.fillStyle = '#3a2a1e';
+  ctx.fillRect(556, 596, 8, 48);
+  ctx.fillStyle = '#2a2a3a';
+  ctx.fillRect(548, 584, 24, 16);
+  ctx.fillStyle = '#ffd98a';
+  ctx.fillRect(552, 588, 16, 10);
+  ctx.fillStyle = 'rgba(255, 217, 138, 0.22)';
+  ctx.beginPath();
+  ctx.arc(560, 593, 26, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Weathered signpost where the path forks. It sits right of Mira's
+  // start position, so her lantern glow never covers its board.
+  ctx.fillStyle = '#5a3a28';
+  ctx.fillRect(740, 596, 8, 52);
+  ctx.fillRect(708, 600, 72, 16);
+  ctx.fillStyle = '#f2e8d8';
+  ctx.font = '10px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LIGHTHOUSE', 744, 612);
+
   // Lighthouse on the right: the focal point, white and red bands.
   ctx.fillStyle = '#f2e8d8';
   ctx.beginPath();
@@ -152,23 +225,35 @@ export function drawScene(ctx, state) {
   if (state.lampLit) {
     ctx.fillStyle = '#ffe9a8';
     ctx.fillRect(1024, 126, 104, 50);
-    // The beam, sweeping slowly across the dusk sky.
+    // Halo around the lamp room when it burns.
+    ctx.fillStyle = 'rgba(255, 233, 168, 0.25)';
+    ctx.beginPath();
+    ctx.arc(1076, 150, 62, 0, Math.PI * 2);
+    ctx.fill();
+    // The beam, sweeping slowly across the dusk sky. It is dim while
+    // the lens is fogged, and bright once Mira has wiped it clean.
+    const bright = state.lensClean;
     const angle = Math.sin(t * 0.4) * 0.35 - 0.5;
     ctx.save();
     ctx.translate(1076, 150);
     ctx.rotate(angle);
     const beam = ctx.createLinearGradient(0, 0, -700, 0);
-    beam.addColorStop(0, 'rgba(255, 233, 168, 0.55)');
+    beam.addColorStop(0, bright ? 'rgba(255, 233, 168, 0.8)' : 'rgba(255, 233, 168, 0.4)');
     beam.addColorStop(1, 'rgba(255, 233, 168, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
     ctx.moveTo(0, -12);
-    ctx.lineTo(-700, -70);
-    ctx.lineTo(-700, 70);
+    ctx.lineTo(-700, bright ? -95 : -70);
+    ctx.lineTo(-700, bright ? 95 : 70);
     ctx.lineTo(0, 12);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+    if (bright) {
+      // A warm wash over the sea when the beam is bright.
+      ctx.fillStyle = 'rgba(255, 220, 140, 0.12)';
+      ctx.fillRect(0, 460, 1280, 100);
+    }
   } else {
     ctx.fillStyle = 'rgba(255, 233, 168, 0.12)';
     ctx.fillRect(1024, 126, 104, 50);

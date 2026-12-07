@@ -60,6 +60,27 @@ export function drawMira(ctx, state) {
   ctx.beginPath();
   ctx.arc(x + facing * 20, groundY - 34 + bob, 16, 0, Math.PI * 2);
   ctx.fill();
+  // A red scarf, fluttering in the sea wind.
+  ctx.fillStyle = '#c0392b';
+  const flutter = Math.sin(state.time * 6) * 5;
+  ctx.beginPath();
+  ctx.moveTo(x - facing * 4, groundY - 52 + bob);
+  ctx.lineTo(x - facing * 22, groundY - 46 + bob + flutter);
+  ctx.lineTo(x - facing * 4, groundY - 44 + bob);
+  ctx.closePath();
+  ctx.fill();
+  // Walking legs: two short steps swinging under the cloak.
+  if (state.miraWalking) {
+    const swing = Math.sin(state.time * 14) * 7;
+    ctx.strokeStyle = '#2a2a3a';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x - 4, groundY - 10);
+    ctx.lineTo(x - 4 + swing, groundY);
+    ctx.moveTo(x + 4, groundY - 10);
+    ctx.lineTo(x + 4 - swing, groundY);
+    ctx.stroke();
+  }
 }
 
 export function drawKeeper(ctx, state) {
@@ -104,4 +125,44 @@ export function drawKeeper(ctx, state) {
   ctx.font = '13px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Keeper Bara', x, groundY - 113 + bob);
+}
+
+export function drawCat(ctx, state) {
+  // Momo the cat, curled on the cottage roof. Her tail sways slowly;
+  // it flicks faster once Mira has petted her.
+  const x = 200;
+  const y = 352;
+  const sway = Math.sin(state.time * (state.catPetted ? 4 : 1.2)) * 6;
+  // Tail.
+  ctx.strokeStyle = '#3a3a3a';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x + 22, y - 4);
+  ctx.quadraticCurveTo(x + 34, y - 18, x + 30 + sway, y - 30);
+  ctx.stroke();
+  // Body and head, dark grey against the terracotta roof.
+  ctx.fillStyle = '#3a3a3a';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 26, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x - 22, y - 10, 10, 0, Math.PI * 2);
+  ctx.fill();
+  // Ears.
+  ctx.beginPath();
+  ctx.moveTo(x - 30, y - 16);
+  ctx.lineTo(x - 28, y - 26);
+  ctx.lineTo(x - 22, y - 18);
+  ctx.closePath();
+  ctx.moveTo(x - 16, y - 18);
+  ctx.lineTo(x - 14, y - 28);
+  ctx.lineTo(x - 10, y - 17);
+  ctx.closePath();
+  ctx.fill();
+  // Eyes: two warm dots.
+  ctx.fillStyle = '#f2c94c';
+  ctx.beginPath();
+  ctx.arc(x - 25, y - 11, 1.6, 0, Math.PI * 2);
+  ctx.arc(x - 19, y - 11, 1.6, 0, Math.PI * 2);
+  ctx.fill();
 }

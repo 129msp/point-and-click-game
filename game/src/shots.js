@@ -2,8 +2,10 @@
 // readable state and paints it twice, then sets window.__shotReady.
 // The shots are real renders of the game's own code, not edited images.
 // start: Mira mid-path, oil and matches in her pack, lamp dark.
-// play: Mira beside Keeper Bara, kettle and brass key in her pack.
-// end: the lamp lit, the beam sweeping the sea, the win line up.
+// play: Mira beside Keeper Bara, logbook and lens cloth in her pack —
+// the second act, after he gave her the cloth for the fogged lens.
+// end: the lamp lit, the lens wiped clean, the beam bright and the ship
+// turning in toward the shore, the win line up.
 
 import { addItem, say } from './state.js';
 
@@ -20,21 +22,25 @@ export function stageShot(name, state) {
     state.miraTargetX = 340;
     state.talkedKeeper = true;
     state.hasKettle = true;
-    addItem(state, 'kettle');
-    addItem(state, 'brassKey');
-    state.hasKey = true;
     state.gaveTea = true;
-    say(state, 'Keeper Bara', 'Ah, tea! You are a good apprentice, Mira. Take the brass key — the lamp room is yours.', 60);
+    state.hasKey = true;
+    state.hasLogbook = true;
+    state.gaveLogbook = true;
+    state.hasCloth = true;
+    addItem(state, 'logbook');
+    addItem(state, 'lensCloth');
+    say(state, 'Keeper Bara', 'My logbook! You found it. Take this cloth — the sea air fogs the lens, so wipe it clean before you light the lamp.', 60);
   } else if (name === 'end') {
     state.miraX = 980;
     state.miraTargetX = 980;
     state.doorOpen = true;
     state.oilInLamp = true;
     state.lampLit = true;
+    state.lensClean = true;
     state.won = true;
-    addItem(state, 'oil');
-    addItem(state, 'matches');
-    say(state, 'Mira', 'The light is lit! The ships will see the shore tonight.', 60);
+    addItem(state, 'brassKey');
+    addItem(state, 'lensCloth');
+    say(state, 'Mira', 'The beam is bright! The ships will see the shore tonight.', 60);
   }
   return state;
 }

@@ -1,9 +1,13 @@
 // Game state: one object, every flag a puzzle step can read or set.
 // Mira must light the lighthouse lamp before night falls. The chain is:
 // talk to Keeper Bara -> take the kettle -> give him tea -> he gives the
-// brass key -> open the lamp-room door -> oil the lamp -> light it with
-// matches. Keeper Bara remembers what Mira has done: his lines change
-// after tea, after the key, and after the lamp is lit.
+// brass key -> find his lost tide logbook -> give it back -> he gives the
+// lens cloth and warns the lamp's lens has fogged -> open the lamp-room
+// door -> oil the lamp -> light it with matches -> the beam is dim, so
+// wipe the fogged lens with the cloth -> the beam burns bright, and the
+// ships are safe. Keeper Bara remembers what Mira has done: his lines
+// change after tea, after the logbook, and after the lamp is lit. Momo
+// the cat remembers being petted, too.
 
 export function createState() {
   return {
@@ -15,13 +19,26 @@ export function createState() {
     hasKettle: false,
     gaveTea: false,
     hasKey: false,
+    hasLogbook: false,
+    gaveLogbook: false,
+    hasCloth: false,
     doorOpen: false,
     hasOil: false,
     oilInLamp: false,
     hasMatches: false,
     lampLit: false,
+    lensClean: false,
+    catPetted: false,
     won: false,
     winTime: 0,
+    // Dialogue choices: when Mira talks to Keeper Bara, he can be asked
+    // three questions. He remembers which ones were asked — asked ones
+    // leave the list, and his answers teach the lens puzzle.
+    choices: null,
+    choiceHover: null,
+    askedLamp: false,
+    askedMomo: false,
+    askedStorm: false,
     selectedItem: null,
     inventory: [],
     dialogue: {

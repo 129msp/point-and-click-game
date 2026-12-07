@@ -7,6 +7,8 @@ export const ITEMS = {
   oil: { name: 'Oil can', color: '#c98a2e', glyph: 'O' },
   matches: { name: 'Matches', color: '#c0392b', glyph: 'M' },
   brassKey: { name: 'Brass key', color: '#f2c94c', glyph: 'K' },
+  logbook: { name: 'Logbook', color: '#7a9a6a', glyph: 'L' },
+  lensCloth: { name: 'Lens cloth', color: '#e8e8f2', glyph: 'C' },
 };
 
 const STRIP = { x: 340, y: 648, slot: 64, gap: 12 };
@@ -67,6 +69,9 @@ export function drawInventory(ctx, state) {
   ctx.fillStyle = '#b8b0c8';
   ctx.font = '13px system-ui, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(state.lampLit ? 'The lamp is lit!' : 'Light the lamp before night falls', 944, 700);
+  ctx.fillText(
+    state.lensClean ? 'The beam is bright!' : state.lampLit ? 'The beam is dim — clean the lens!' : 'Light the lamp before night falls',
+    944, 700,
+  );
   ctx.textAlign = 'left';
 }
