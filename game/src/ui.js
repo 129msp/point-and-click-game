@@ -51,9 +51,12 @@ export function hintFor(state) {
   if (state.lampLit) return 'The beam is dim — wipe the fogged lens with the lens cloth.';
   if (state.oilInLamp) return 'The lamp is oiled. It only needs a match.';
   if (state.doorOpen) return 'The lamp room is open. The lamp needs oil.';
+  if (state.gaveTea && !state.gaveLogbook) return 'Keeper Bara lost his tide logbook — look by the cottage window.';
+  if (state.gaveLogbook && !state.metJaka) return 'Old Jaka sits by the rowboat. He looks worried.';
+  if (state.metJaka && !state.hasCompass) return 'Jaka\u2019s compass is in the rowboat, under the seat.';
+  if (state.hasCompass && !state.gaveCompass) return 'Give the compass back to Old Jaka.';
+  if (state.gaveCompass && !state.flagRaised) return 'Raise the storm flag on the signpost.';
   if (state.hasKey) return 'The brass key opens the lamp-room door.';
-  if (state.gaveLogbook) return 'The key is yours. Light the lamp, then wipe its lens.';
-  if (state.gaveTea) return 'Keeper Bara lost his tide logbook — look by the cottage window.';
   if (state.hasKettle) return 'Bring the kettle to Keeper Bara for tea.';
   if (state.talkedKeeper) return 'The kettle sits on the bench by the cottage.';
   return 'Talk to Keeper Bara by the cottage door.';

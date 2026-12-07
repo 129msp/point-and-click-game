@@ -9,6 +9,8 @@ export const ITEMS = {
   brassKey: { name: 'Brass key', color: '#f2c94c', glyph: 'K' },
   logbook: { name: 'Logbook', color: '#7a9a6a', glyph: 'L' },
   lensCloth: { name: 'Lens cloth', color: '#e8e8f2', glyph: 'C' },
+  compass: { name: 'Brass compass', color: '#f2c94c', glyph: 'O' },
+  stormFlag: { name: 'Storm flag', color: '#c0392b', glyph: 'F' },
 };
 
 const STRIP = { x: 340, y: 648, slot: 64, gap: 12 };
@@ -125,6 +127,38 @@ export function drawItemIcon(ctx, id, cx, cy) {
     ctx.moveTo(-11, -8);
     ctx.lineTo(8, 10);
     ctx.stroke();
+  } else if (id === 'compass') {
+    ctx.strokeStyle = '#f2c94c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, -4);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(-7, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f2e8d8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (id === 'stormFlag') {
+    ctx.strokeStyle = '#8a6a3a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, -12);
+    ctx.lineTo(-8, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(-8, -12);
+    ctx.lineTo(10, -8);
+    ctx.lineTo(-8, -4);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
 }

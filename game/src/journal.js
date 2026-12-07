@@ -12,6 +12,10 @@ export function nextObjective(state) {
   if (state.oilInLamp) return 'Light the lamp with the matches.';
   if (state.doorOpen) return 'Pour oil into the lamp.';
   if (state.gaveTea && !state.gaveLogbook) return 'Find Keeper Bara\u2019s lost tide logbook by the cottage window.';
+  if (state.gaveLogbook && !state.metJaka) return 'Talk to Old Jaka by the rowboat.';
+  if (state.metJaka && !state.hasCompass) return 'Find Jaka\u2019s lost compass in the rowboat.';
+  if (state.hasCompass && !state.gaveCompass) return 'Return the compass to Old Jaka.';
+  if (state.gaveCompass && !state.flagRaised) return 'Raise the storm flag on the signpost.';
   if (state.hasKey) return 'Open the lamp-room door with the brass key.';
   if (state.gaveLogbook) return 'Light the lamp — then wipe its lens.';
   if (state.hasKettle) return 'Bring the kettle to Keeper Bara for tea.';
@@ -23,6 +27,9 @@ export function journalSteps(state) {
     { label: 'Talk to Keeper Bara', done: state.talkedKeeper },
     { label: 'Make tea for the keeper', done: state.gaveTea },
     { label: 'Find the tide logbook', done: state.gaveLogbook },
+    { label: 'Talk to Old Jaka', done: state.metJaka },
+    { label: 'Find Jaka\u2019s compass', done: state.hasCompass },
+    { label: 'Raise the storm flag', done: state.flagRaised },
     { label: 'Open the lamp-room door', done: state.doorOpen },
     { label: 'Oil the lamp', done: state.oilInLamp },
     { label: 'Light the lamp', done: state.lampLit },
@@ -35,6 +42,7 @@ export function journalNotes(state) {
   if (state.askedLamp) notes.push('The lens is old glass. The sea air fogs it — wipe it clean before lighting.');
   if (state.catPetted) notes.push('Momo only purrs for friends. She came with the tide, a kitten in a net.');
   if (state.askedStorm) notes.push('The ferry crosses at dusk, and the boats are still out. The light must burn.');
+  if (state.metJaka) notes.push('Jaka fishes the north reef. His flag marks the channel the ship must follow.');
   return notes;
 }
 
@@ -61,13 +69,15 @@ export function drawJournal(ctx, state) {
   ctx.font = '17px system-ui, sans-serif';
   const nextRows = wrapText(ctx, nextObjective(state), p.w - 48);
   ctx.font = '15px system-ui, sans-serif';
-  const noteRows = [];
-  for (const note of journalNotes(state)) {
-    for (const row of wrapText(ctx, '\u2014 ' + note, p.w - 48)) noteRows.push(row);
-    noteRows.push('');
+  // Notes, newest first, at most 4 wrapped rows — no blank separators,
+  // so a note is never cut off mid-sentence by the cap.
+  const shownNoteRows = [];
+  for (const note of [...journalNotes(state)].reverse()) {
+    const rows = wrapText(ctx, '\u2014 ' + note, p.w - 48);
+    if (shownNoteRows.length + rows.length > 4) break;
+    shownNoteRows.push(...rows);
   }
-  const shownNoteRows = noteRows.slice(0, 6);
-  const height = 70 + 20 + nextRows.length * 20 + 8 + 20 + 7 * 21 + 8 + 20 + shownNoteRows.length * 17 + 24;
+  const height = 70 + 20 + nextRows.length * 20 + 8 + 20 + 10 * 20 + 8 + 20 + shownNoteRows.length * 17 + 24;
   const h = Math.min(height, 486);
 
   ctx.fillStyle = 'rgba(232, 213, 168, 0.97)';
@@ -112,7 +122,7 @@ export function drawJournal(ctx, state) {
   ctx.fillStyle = '#2a1e12';
   for (const step of journalSteps(state)) {
     ctx.fillText(step.done ? '\u2713  ' + step.label : '\u25cb  ' + step.label, p.x + 24, y);
-    y += 21;
+    y += 20;
   }
   y += 8;
   // Notes.

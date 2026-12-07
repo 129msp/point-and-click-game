@@ -8,9 +8,9 @@
 
 import { createState, say } from './state.js';
 import { FIELD, drawScene } from './scene.js';
-import { drawMira, drawKeeper, drawCat, updateMira, walkTo } from './character.js';
+import { drawMira, drawKeeper, drawCat, drawJaka, updateMira, walkTo } from './character.js';
 import { drawWeather } from './weather.js';
-import { HOTSPOTS, hotspotAt, hotspotLabel, activateHotspot, drawHotspotGlows, answerChoice } from './hotspots.js';
+import { HOTSPOTS, hotspotAt, hotspotLabel, activateHotspot, drawHotspotGlows, drawHotspotLabels, answerChoice } from './hotspots.js';
 import { drawInventory, slotAt } from './inventory.js';
 import { drawDialogue, drawTitle, drawChoices, choiceAt } from './dialogue.js';
 import { drawTopBar, topBarButtonAt, hintFor, drawCursorAction } from './ui.js';
@@ -61,7 +61,9 @@ function draw() {
   drawHotspotGlows(ctx, state);
   drawKeeper(ctx, state);
   drawCat(ctx, state);
+  drawJaka(ctx, state, state.time);
   drawMira(ctx, state);
+  drawHotspotLabels(ctx, state);
   drawInventory(ctx, state);
   drawDialogue(ctx, state);
   drawChoices(ctx, state);

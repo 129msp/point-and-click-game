@@ -234,6 +234,23 @@ export function drawScene(ctx, state) {
   ctx.font = '10px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('LIGHTHOUSE', 744, 612);
+  // The storm flag, raised on the signpost once Jaka's flag is flown.
+  if (state.flagRaised) {
+    const wave = Math.sin(t * 2.2) * 3;
+    ctx.strokeStyle = '#5a3a28';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(744, 566);
+    ctx.lineTo(744, 596);
+    ctx.stroke();
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath();
+    ctx.moveTo(744, 566);
+    ctx.lineTo(782, 572 + wave);
+    ctx.lineTo(744, 580);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // Lighthouse on the right: the focal point, white and red bands.
   ctx.fillStyle = '#f2e8d8';

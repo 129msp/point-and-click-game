@@ -166,3 +166,58 @@ export function drawCat(ctx, state) {
   ctx.arc(x - 19, y - 11, 1.6, 0, Math.PI * 2);
   ctx.fill();
 }
+
+// Old Jaka the fisherman, sitting by his rowboat with his net. A
+// second face in the scene: he remembers Mira, and he remembers what
+// she did for him.
+export function drawJaka(ctx, state, t) {
+  const x = 210;
+  const y = 640;
+  // Sitting body: blue coat, hunched over the net.
+  ctx.fillStyle = '#3a5a7a';
+  ctx.beginPath();
+  ctx.moveTo(x - 22, y);
+  ctx.lineTo(x - 18, y - 34);
+  ctx.quadraticCurveTo(x, y - 44, x + 18, y - 34);
+  ctx.lineTo(x + 22, y);
+  ctx.closePath();
+  ctx.fill();
+  // Head with grey beard and a wide straw hat.
+  ctx.fillStyle = '#e8b98a';
+  ctx.beginPath();
+  ctx.arc(x, y - 50, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d8d8d8';
+  ctx.beginPath();
+  ctx.moveTo(x - 10, y - 44);
+  ctx.quadraticCurveTo(x, y - 30, x + 10, y - 44);
+  ctx.lineTo(x + 6, y - 38);
+  ctx.lineTo(x - 6, y - 38);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#c9a86a';
+  ctx.beginPath();
+  ctx.ellipse(x, y - 58, 20, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#b89a5a';
+  ctx.beginPath();
+  ctx.arc(x, y - 60, 10, Math.PI, 0);
+  ctx.fill();
+  // His net, spread on the ground beside him, swaying gently.
+  ctx.strokeStyle = '#c9b98a';
+  ctx.lineWidth = 1;
+  const sway = Math.sin(t * 0.8) * 2;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(x + 26 + sway, y - 8 + i * 3);
+    ctx.lineTo(x + 52 + sway, y - 4 + i * 3);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#8a7a5a';
+  ctx.beginPath();
+  ctx.moveTo(x + 26, y - 8);
+  ctx.lineTo(x + 52, y - 4);
+  ctx.moveTo(x + 26, y + 4);
+  ctx.lineTo(x + 52, y + 8);
+  ctx.stroke();
+}

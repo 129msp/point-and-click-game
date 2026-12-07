@@ -39,6 +39,13 @@ export function createState() {
     askedLamp: false,
     askedMomo: false,
     askedStorm: false,
+    // Old Jaka the fisherman: his compass is lost in the rowboat, and
+    // his storm flag must fly on the signpost before the lamp is lit.
+    metJaka: false,
+    hasCompass: false,
+    gaveCompass: false,
+    hasFlag: false,
+    flagRaised: false,
     // Journal: Mira's own notebook, opened from the top bar or with J.
     journalOpen: false,
     selectedItem: null,

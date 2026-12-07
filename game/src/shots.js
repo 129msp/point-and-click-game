@@ -5,7 +5,8 @@
 // play: Mira beside Keeper Bara, logbook and lens cloth in her pack —
 // the second act, after he gave her the cloth for the fogged lens.
 // end: the lamp lit, the lens wiped clean, the beam bright and the ship
-// turning in toward the shore, the win line up.
+// turning in toward the shore, the storm flag flying on the signpost,
+// the win line up.
 
 import { addItem, say } from './state.js';
 
@@ -33,6 +34,13 @@ export function stageShot(name, state) {
   } else if (name === 'end') {
     state.miraX = 980;
     state.miraTargetX = 980;
+    state.talkedKeeper = true;
+    state.gaveTea = true;
+    state.gaveLogbook = true;
+    state.metJaka = true;
+    state.hasCompass = true;
+    state.gaveCompass = true;
+    state.flagRaised = true;
     state.doorOpen = true;
     state.oilInLamp = true;
     state.lampLit = true;
